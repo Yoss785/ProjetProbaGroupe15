@@ -37,7 +37,7 @@ while any(u == 0 for u in U):
     V = suite[N:]
 # Si on tombe sur 0 on rappelle LCG jusqu'à qu'il n'y ait pas de 0
 
-X, Y = box_muller(U, V, esperance = 20, variance = 36)
+X, Y = box_muller(U, V)
 
 print("Moyenne X :", round(statistics.mean(X), 2))
 print("Variance X :", round(statistics.variance(X), 2))
