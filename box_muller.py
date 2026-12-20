@@ -74,3 +74,65 @@ plt.legend()
 plt.grid(True)
 plt.tight_layout()
 plt.show()
+
+# BONUS : Méthode polaire de Marsaglia et Bray (avec LCG)
+
+def polaire(n_valeurs, esperance = 20, variance = 36):
+    ecart_type = math.sqrt(variance)
+    Z0_list, Z1_list = [], []
+
+    seed = 10
+    pool = LCG(4 * n_valeurs, x0 = seed)
+    idx = 0
+    essais = 0
+
+    while len(Z0_list) < n_valeurs:
+        if idx + 1 >= len(pool):
+            seed += 1
+            pool = LCG(4 * n_valeurs, x0 = seed)
+            idx = 0
+
+        # Tirage uniforme sur [-1, 1[
+        x = 2 * pool[idx] - 1
+        y = 2 * pool[idx + 1] - 1
+        idx += 2
+        essais += 1
+
+        u = x * x + y * y
+        if 0 < u < 1:  # Rejet hors du disque unité et de l'origine
+            facteur = math.sqrt(-2 * math.log(u) / u)
+            z0 = x * facteur
+            z1 = y * facteur
+
+            # Passage de N(0, 1) à N(20, 36)
+            Z0_list.append(esperance + ecart_type * z0)
+            Z1_list.append(esperance + ecart_type * z1)
+
+    taux_acceptation = (len(Z0_list) / essais) * 100
+    return Z0_list, Z1_list, taux_acceptation
+
+Z0, Z1, taux_acc = polaire(N, esperance = mu, variance = 36)
+
+print()
+print("________________")
+print()
+print("Méthode Polaire")
+print(f"Taux d'acceptation : {taux_acc:.2f}% (théorique : pi/4 ≈ 78.54%)")
+print("Moyenne Z0 :", round(statistics.mean(Z0), 2))
+print("Variance Z0 :", round(statistics.variance(Z0), 2))
+print("Écart-type Z0 :", round(statistics.stdev(Z0), 2))
+print("Moyenne Z1 :", round(statistics.mean(Z1), 2))
+print("Variance Z1 :", round(statistics.variance(Z1), 2))
+print("Écart-type Z1 :", round(statistics.stdev(Z1), 2))
+print("Corrélation Z0/Z1 :", round(statistics.correlation(Z0, Z1), 3))
+
+plt.figure(figsize=(8, 4))
+plt.hist(Z0, bins=50, density=True, alpha=0.6, color="seagreen", label=f"Marsaglia polaire (Z0, N={N})")
+plt.plot(x_vals, y_theo, 'r-', linewidth=2, label="Densité théorique N(20, 36)")
+plt.title("Bonus : Simulation de N(20, 36) par la méthode polaire de Marsaglia")
+plt.xlabel("x")
+plt.ylabel("Densité")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
