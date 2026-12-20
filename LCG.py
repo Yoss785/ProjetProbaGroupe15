@@ -1,5 +1,14 @@
 N = 10000
 
+# def LCG(nbre_valeurs, x0, a, m, c):
+#     nbre_tab = []
+#     x = x0
+#     for i in range (nbre_valeurs):
+#         x = (a * x + c)%m
+#         nbre_tab.append(x/m) #on divise par m pour revenir entre 0 et 1
+
+#     return nbre_tab
+
 def LCG(nbre_valeurs, x0 = 1, a = 1549681957 ,m=2**32 ,c = 2718281829):
     nbre_tab = []
     x = x0
@@ -9,10 +18,11 @@ def LCG(nbre_valeurs, x0 = 1, a = 1549681957 ,m=2**32 ,c = 2718281829):
 
     return nbre_tab
 
-
-mauvais = (LCG(m = 10, a = 3, c = 0, x0 = 1, nbre_valeurs=N))
+mauvais = (LCG(m = 10, a = 3, c = 0, x0 = 1, nbre_valeurs=20))
+#print (mauvais)
 print (f"Il y a {len(set(mauvais))} valeurs distinctes")
 print()
+
 # on choisi un multiplicateur qui peut créer une boucle rapidement avec le modulo
 # on met également l'incrément à 0 pour ne pas créer de décalage
 
@@ -37,6 +47,7 @@ print()
 
 
 ameliore = (LCG(m = 10000, a = 3261, c = 199, x0 = 1, nbre_valeurs=N))
+#print (ameliore)
 print (f"Il y a {len(set(ameliore))} valeurs distinctes")
 print()
 
@@ -46,6 +57,7 @@ print()
     # c = 2718281829    impair pour période maximale
 
 optimal = LCG(N)
+#print (optimal)
 print (f"Il y a {len(set(optimal))} valeurs distinctes")
 print()
 
@@ -73,3 +85,26 @@ plt.show()
 #La version "mauvaise" n'a que 4 valeurs comme vu précédemment
 #LA version "améliorée" a bien 10000 valeurs mais on voit qu'elles sont affichées en droite parallèles ce qui traduit une prévisibilité dans la génération des nombres
 #Enfin le modèle "optimal" est représent par un nuage de point uniforme et désordonné, on a donc bien ce qu'on cherche : connaître un point n'influe pas sur la valeur du suivant 
+
+
+# ---- PARTIE BONUS : Comparaison de mon LCG avec la fonction rand de python ----
+
+import random
+import numpy as np
+
+python_rand = [random.random() for i in range(N)]
+
+types = [optimal, python_rand]
+titres = ["optimal", "Mersenne Twister"]
+
+fig, axes = plt.subplots(2, 2, figsize=(20, 8))
+
+for i in range(len(types)):
+    axes[0, i].hist(types[i], bins=20)
+    axes[0, i].set_title("Histogramme : " + titres[i])
+    
+    axes[1, i].scatter(types[i][:-1], types[i][1:], s=1)
+    axes[1, i].set_title("évolution de la suite : " + titres[i])
+
+plt.tight_layout()
+plt.show()
