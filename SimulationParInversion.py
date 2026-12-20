@@ -22,6 +22,15 @@ def repartition_discrete(k, p=P):
         return 0.0
     return 1 - (1 - p) ** math.floor(k)
 
+# Méthode alternative pour l'inversion de la loi geométrique
+def inverse_discrete_boucle(u, p=P, min_X=1):
+    if u < 0 or u > 1:
+        raise ValueError("u doit être dans [0, 1[")
+    x = min_X
+    while u > repartition_discrete(x, p):
+        x += 1
+    return x
+
 # Inversion de la loi géométrique
 def inverse_discrete(u, p=P):
     if u < 0 or u >= 1:
@@ -30,15 +39,6 @@ def inverse_discrete(u, p=P):
         return 1
     return math.ceil(math.log(1 - u) / math.log(1 - p))
 
-# Méthode alternative pour l'inversion de la loi geométrique
-
-def inverse_discrete_boucle(u, p=P, min_X=1):
-    if u < 0 or u >= 1:
-        raise ValueError("u doit être dans [0, 1[")
-    x = min_X
-    while u > repartition_discrete(x, p):
-        x += 1
-    return x
 
 # Simulation de la loi géométrique à partir d'une suite de valeurs uniformes
 def simuler_discrete(U, p=P):
@@ -73,14 +73,22 @@ def repartition_continue(x):
         return 1.0
     return -(1 / 4) * (x**3) + (3 / 4) * x + 1 / 2
 
+def inverse_continue_boucle(u, min_X=-1, max_X=1, step=0.001):
+    if u < 0 or u > 1:
+        raise ValueError("u doit être dans [0, 1]")
+    x = min_X
+    while x <= max_X:
+        if repartition_continue(x) >= u:
+            return x
+        x += step
+    return max_X
+
 
 def inverse_continue(u):
-    if u < 0 or u > 1:
+    if u < 0 or u >= 1:
         raise ValueError("u doit être dans [0, 1]")
     if u == 0:
         return -1.0
-    if u == 1:
-        return 1.0
     return 2 * math.sin((1 / 3) * math.asin(2 * u - 1))
 
 
@@ -150,7 +158,6 @@ def afficher_qualite(nom, moy_emp, var_emp, moy_theo, var_theo, n):
     ]
 
     z_score = abs(moy_emp - moy_theo) / math.sqrt(var_theo / n)
-    verdict = "OK" if z_score < 1.96 else "Écart élevé"
 
     print(f"{nom} (n = {n})")
     print(f"{'Paramètre':<10} | {'Empirique':>10} | {'Théorique':>10} | {'Err. abs.':>10} | {'Err. rel.':>10}")
@@ -171,7 +178,6 @@ discrete_variance = (1 - P) / (P ** 2)
 
 continue_esperance = 0.0
 continue_variance = 0.2
-
 simulation_discrete = simuler_discrete(U[SIZE:], P)
 moyenne_discrete, variance_discrete = moy_var_discrete(simulation_discrete)
 afficher_qualite("Loi géométrique", moyenne_discrete, variance_discrete, discrete_esperance, discrete_variance, SIZE)
