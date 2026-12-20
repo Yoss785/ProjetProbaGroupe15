@@ -1,6 +1,8 @@
-from lcg import LCG
+from LCG import LCG
 import math
 import statistics
+import numpy as np
+import matplotlib.pyplot as plt
 
 N = 10000
 
@@ -52,3 +54,23 @@ print("Écart-type Y :", round(statistics.stdev(Y), 2))
 print()
 
 print("Corrélation X/Y :", round(statistics.correlation(X, Y), 3))
+
+# Paramètres théoriques de N(20, 36)
+mu = 20
+sigma = math.sqrt(36)  # 6
+
+# Points et densité théorique sur [mu - 4*sigma, mu + 4*sigma]
+x_vals = np.linspace(mu - 4 * sigma, mu + 4 * sigma, 400)
+y_theo = (1 / (sigma * np.sqrt(2 * np.pi))) * np.exp(-0.5 * ((x_vals - mu) / sigma) ** 2)
+
+# Tracé de l'histogramme + courbe théorique
+plt.figure(figsize=(8, 4))
+plt.hist(X, bins=50, density=True, alpha=0.6, label=f"Box-Muller (X, N={N})")
+plt.plot(x_vals, y_theo, 'r-', linewidth=2, label="Densité théorique N(20, 36)")
+plt.title("Qualité de la simulation par Box-Muller")
+plt.xlabel("x")
+plt.ylabel("Densité")
+plt.legend()
+plt.grid(True)
+plt.tight_layout()
+plt.show()
